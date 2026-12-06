@@ -6,7 +6,7 @@ pub mod settings;
 
 use eframe::egui;
 
-use crate::engine::variant::Variant;
+use wb_switch_core::modules::variant::Variant;
 
 /// 强调色。
 pub const ACCENT: egui::Color32 = egui::Color32::from_rgb(0x3B, 0x82, 0xF6);
@@ -126,7 +126,7 @@ pub fn kv(ui: &mut egui::Ui, key: &str, value: &str) {
 
 /// 到期信息文本与颜色。
 pub fn expiry_chip(ui: &mut egui::Ui, expires_at: Option<i64>) {
-    let (text, days) = crate::engine::util::expiry_text(expires_at);
+    let (text, days) = wb_switch_core::modules::config::expiry_text(expires_at);
     let color = match days {
         Some(days) if days < 0 => DANGER,
         Some(0..=7) => WARN,

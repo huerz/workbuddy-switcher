@@ -3,11 +3,11 @@
 use eframe::egui;
 
 use crate::app::{App, Dialog};
-use crate::engine::auth;
-use crate::engine::update::{self, REPO};
-use crate::engine::util::{backup_dir, db_path, store_dir};
-use crate::engine::variant::Variant;
 use crate::ui;
+use wb_switch_core::modules::auth_file;
+use wb_switch_core::modules::config::{backup_dir, db_path, store_dir};
+use wb_switch_core::modules::update::{self, REPO};
+use wb_switch_core::modules::variant::Variant;
 
 pub fn page(app: &mut App, ui: &mut egui::Ui) {
     egui::ScrollArea::vertical()
@@ -69,16 +69,16 @@ fn paths(_app: &mut App, ui: &mut egui::Ui) {
             ui::kv(
                 ui,
                 &format!("{}登录态", variant.label()),
-                &auth::auth_path(variant).display().to_string(),
+                &auth_file::auth_path(variant).display().to_string(),
             );
         }
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             if ui.button("打开数据目录").clicked() {
-                let _ = crate::engine::process::reveal_dir(&store_dir());
+                let _ = wb_switch_core::modules::process::reveal_dir(&store_dir());
             }
             if ui.button("打开认证目录").clicked() {
-                let _ = crate::engine::process::reveal_dir(&Variant::Cn.auth_dir());
+                let _ = wb_switch_core::modules::process::reveal_dir(&Variant::Cn.auth_dir());
             }
         });
         ui.label(
@@ -141,7 +141,7 @@ fn version(app: &mut App, ui: &mut egui::Ui) {
                 app.check_update();
             }
             if ui.button("打开发布页").clicked() {
-                let _ = crate::engine::process::open_url(&format!(
+                let _ = wb_switch_core::modules::process::open_url(&format!(
                     "https://github.com/{REPO}/releases"
                 ));
             }

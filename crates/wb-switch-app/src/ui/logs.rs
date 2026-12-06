@@ -3,8 +3,8 @@
 use eframe::egui;
 
 use crate::app::App;
-use crate::engine::util::{fmt_ts, store_dir};
 use crate::ui;
+use wb_switch_core::modules::config::{fmt_ts, store_dir};
 
 pub fn page(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
@@ -16,7 +16,9 @@ pub fn page(app: &mut App, ui: &mut egui::Ui) {
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button("打开备份目录").clicked() {
-                let _ = crate::engine::process::reveal_dir(&crate::engine::util::backup_dir());
+                let _ = wb_switch_core::modules::process::reveal_dir(
+                    &wb_switch_core::modules::config::backup_dir(),
+                );
             }
             if ui
                 .add_enabled(!app.logs.is_empty(), egui::Button::new("清空"))

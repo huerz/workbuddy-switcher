@@ -26,6 +26,36 @@ WorkBuddy / CodeBuddy 账号切换器的**原生重写**：Rust + egui + SQLite�
 
 没做的部分不做「看起来支持」：界面上没有入口，比给一个点了报错的按钮更诚实。
 
+## 目录结构
+
+与原项目同构：cargo workspace + `crates/wb-switch-core` 业务内核 + 一个宿主 crate。差异只在宿主——原项目是 `src-tauri`（Tauri + React），本项目是 `crates/wb-switch-app`（egui）。
+
+```
+.
+├── Cargo.toml                    # workspace + 公共依赖/版本
+├── crates/
+│   ├── wb-switch-core/           # 业务内核，不依赖任何 GUI
+│   │   └── src/
+│   │       ├── lib.rs
+│   │       └── modules/
+│   │           ├── account.rs     # 账号模型与展示字段
+│   │           ├── auth_file.rs   # 认证文件读取、合并写入、导入导出
+│   │           ├── config.rs      # 数据目录、时间与原子写
+│   │           ├── process.rs     # 进程关闭与探测、打开目录/链接
+│   │           ├── store.rs       # SQLite 账号库与日志（原项目为 accounts.json）
+│   │           ├── switch.rs      # 切换编排
+│   │           ├── update.rs      # 版本检查
+│   │           └── variant.rs     # 国内版/国际版档位
+│   └── wb-switch-app/            # 宿主层
+│       └── src/
+│           ├── main.rs            # 入口 + 命令行
+│           ├── app.rs             # 状态机与后台任务
+│           └── ui/                # accounts / logs / settings
+└── .github/workflows/ci.yml
+```
+
+模块文件名与原项目 `crates/wb-switch-core/src/modules/` 一一对应，读原项目的人不需要换脑子。没有 `src-tauri`、`src/`（React）、`crates/wb-switch-server`、`vendor/`：WebView 前端与 WebUI 服务端在本项目里不存在，摆空壳目录只会误导。
+
 ## 设计要点
 
 这些是原项目踩过的坑，重写时按同样的口径处理：

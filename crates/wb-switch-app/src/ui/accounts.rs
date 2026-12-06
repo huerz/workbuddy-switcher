@@ -3,11 +3,11 @@
 use eframe::egui;
 
 use crate::app::{App, Dialog};
-use crate::engine::auth;
-use crate::engine::model::{Account, DisplayField};
-use crate::engine::util::fmt_ts_opt;
-use crate::engine::variant::Variant;
 use crate::ui;
+use wb_switch_core::modules::account::{Account, DisplayField};
+use wb_switch_core::modules::auth_file;
+use wb_switch_core::modules::config::fmt_ts_opt;
+use wb_switch_core::modules::variant::Variant;
 
 /// 卡片上的操作，先收集、循环结束后再执行，避免与账号列表的借用冲突。
 enum Action {
@@ -110,10 +110,10 @@ fn current_banner(app: &App, ui: &mut egui::Ui) {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .small_button("认证目录")
-                    .on_hover_text(auth::auth_path(Variant::Cn).display().to_string())
+                    .on_hover_text(auth_file::auth_path(Variant::Cn).display().to_string())
                     .clicked()
                 {
-                    let _ = crate::engine::process::reveal_dir(&Variant::Cn.auth_dir());
+                    let _ = wb_switch_core::modules::process::reveal_dir(&Variant::Cn.auth_dir());
                 }
             });
         });
@@ -214,7 +214,7 @@ fn empty_state(app: &mut App, ui: &mut egui::Ui) {
 
 fn card(app: &App, ui: &mut egui::Ui, account: &Account, action: &mut Option<Action>) {
     let is_current = app.is_current(account);
-    let (expiry, days) = crate::engine::util::expiry_text(account.expires_at);
+    let (expiry, days) = wb_switch_core::modules::config::expiry_text(account.expires_at);
 
     ui.group(|ui| {
         ui.horizontal(|ui| {

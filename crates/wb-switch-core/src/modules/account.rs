@@ -6,8 +6,8 @@
 
 use serde_json::{Map, Value};
 
-use crate::engine::util::{new_id, now_ms};
-use crate::engine::variant::Variant;
+use crate::modules::config::{new_id, now_ms};
+use crate::modules::variant::Variant;
 
 /// 卡片上显示哪个字段。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

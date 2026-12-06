@@ -10,8 +10,8 @@ use std::time::Duration;
 use rusqlite::{params, Connection, Row};
 use serde_json::Value;
 
-use super::model::{is_envelope, Account, DisplayField};
-use super::util::{new_id, now_ms};
+use super::account::{is_envelope, Account, DisplayField};
+use super::config::{new_id, now_ms};
 use super::variant::Variant;
 
 /// 一条切换记录。
@@ -33,7 +33,7 @@ pub struct Store {
 
 impl Store {
     pub fn open_default() -> Result<Self, String> {
-        Self::open(&super::util::db_path())
+        Self::open(&super::config::db_path())
     }
 
     pub fn open(path: &Path) -> Result<Self, String> {
@@ -380,7 +380,7 @@ CREATE TABLE IF NOT EXISTS meta (
 
     /// 导入原项目 `~/.wb-switch/accounts.json`（幂等，按 uid / id 去重）。
     pub fn import_legacy_json(&self) -> Result<usize, String> {
-        self.import_legacy_json_at(&super::util::store_dir().join("accounts.json"))
+        self.import_legacy_json_at(&super::config::store_dir().join("accounts.json"))
     }
 
     pub fn import_legacy_json_at(&self, path: &Path) -> Result<usize, String> {

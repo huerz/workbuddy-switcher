@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use super::util::normalize_image_name;
+use super::config::normalize_image_name;
 use super::variant::Variant;
 
 /// 进程是否在运行。

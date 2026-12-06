@@ -6,14 +6,14 @@ use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use eframe::egui;
 use serde_json::Value;
 
-use crate::engine::auth;
-use crate::engine::model::Account;
-use crate::engine::store::Store;
-use crate::engine::switch::{self, Options, Outcome};
-use crate::engine::update::{self, RemoteVersion};
-use crate::engine::util::{fmt_ts_opt, now_ms};
-use crate::engine::variant::Variant;
 use crate::ui;
+use wb_switch_core::modules::account::Account;
+use wb_switch_core::modules::auth_file;
+use wb_switch_core::modules::config::{fmt_ts_opt, now_ms};
+use wb_switch_core::modules::store::Store;
+use wb_switch_core::modules::switch::{self, Options, Outcome};
+use wb_switch_core::modules::update::{self, RemoteVersion};
+use wb_switch_core::modules::variant::Variant;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
@@ -139,7 +139,7 @@ pub struct App {
     pub auto_launch: bool,
     pub backup: bool,
     pub update: UpdateState,
-    pub logs: Vec<crate::engine::store::SwitchLog>,
+    pub logs: Vec<wb_switch_core::modules::store::SwitchLog>,
     legacy_checked: bool,
 }
 
@@ -149,7 +149,7 @@ impl App {
         let dark = true;
         ui::apply_theme(&cc.egui_ctx, dark);
 
-        let db_path = crate::engine::util::db_path();
+        let db_path = wb_switch_core::modules::config::db_path();
         let mut status = Status::new("就绪", Level::Info);
 
         let store = match Store::open(&db_path) {
@@ -229,8 +229,8 @@ impl App {
     fn reload_current(&mut self) {
         self.current.clear();
         for variant in Variant::ALL {
-            let root = auth::read_root(variant);
-            let snapshot = match auth::import_current(variant) {
+            let root = auth_file::read_root(variant);
+            let snapshot = match auth_file::import_current(variant) {
                 Some(account) => {
                     let matched = root.as_ref().and_then(|root| {
                         self.accounts
@@ -303,7 +303,7 @@ impl App {
     // ------------------------------------------------------------------
 
     pub fn import_local(&mut self, variant: Variant) {
-        match auth::import_current(variant) {
+        match auth_file::import_current(variant) {
             Some(account) => {
                 let title = account.title();
                 match self.store.upsert_collected(account) {
@@ -322,7 +322,7 @@ impl App {
                     format!(
                         "未读到{}登录态（{}），请先在客户端登录一次",
                         variant.label(),
-                        auth::auth_path(variant).display()
+                        auth_file::auth_path(variant).display()
                     ),
                     Level::Err,
                 )
@@ -346,7 +346,7 @@ impl App {
         for item in items {
             let account = if item.get("account").is_some() && item.get("auth").is_some() {
                 // 官方认证文件结构
-                auth::import_from_root(&item, Variant::Cn)
+                auth_file::import_from_root(&item, Variant::Cn)
             } else {
                 Account::from_export_json(&item)
             };
@@ -908,16 +908,18 @@ impl App {
                         ui::kv(
                             ui,
                             "备份目录",
-                            &crate::engine::util::backup_dir().display().to_string(),
+                            &wb_switch_core::modules::config::backup_dir()
+                                .display()
+                                .to_string(),
                         );
                         ui.horizontal(|ui| {
                             if ui.button("打开数据目录").clicked() {
-                                let _ = crate::engine::process::reveal_dir(
-                                    &crate::engine::util::store_dir(),
+                                let _ = wb_switch_core::modules::process::reveal_dir(
+                                    &wb_switch_core::modules::config::store_dir(),
                                 );
                             }
                             if ui.button("项目主页").clicked() {
-                                let _ = crate::engine::process::open_url(&format!(
+                                let _ = wb_switch_core::modules::process::open_url(&format!(
                                     "https://github.com/{}",
                                     update::REPO
                                 ));

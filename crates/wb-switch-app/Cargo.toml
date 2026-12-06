@@ -1,0 +1,17 @@
+[package]
+name = "wb-switch-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "WorkBuddy / CodeBuddy 账号切换器（egui 原生界面）"
+
+[[bin]]
+name = "wb-switcher"
+path = "src/main.rs"
+
+[dependencies]
+wb-switch-core = { path = "../wb-switch-core" }
+eframe.workspace = true
+egui.workspace = true
+serde_json.workspace = true

@@ -3874,13 +3874,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "wb-switcher"
-version = "0.2.0"
+name = "wb-switch-app"
+version = "0.2.1"
+dependencies = [
+ "eframe",
+ "egui",
+ "serde_json",
+ "wb-switch-core",
+]
+
+[[package]]
+name = "wb-switch-core"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "dirs",
- "eframe",
- "egui",
  "reqwest",
  "rusqlite",
  "serde",

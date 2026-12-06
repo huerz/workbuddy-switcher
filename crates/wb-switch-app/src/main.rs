@@ -10,17 +10,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
-mod engine;
 mod ui;
 
 use std::process::ExitCode;
 
-use engine::auth;
-use engine::store::Store;
-use engine::switch::{self, Options};
-use engine::update::CURRENT_VERSION;
-use engine::util::fmt_ts_opt;
-use engine::variant::Variant;
+use wb_switch_core::modules::auth_file;
+use wb_switch_core::modules::config::fmt_ts_opt;
+use wb_switch_core::modules::store::Store;
+use wb_switch_core::modules::switch::{self, Options};
+use wb_switch_core::modules::update::CURRENT_VERSION;
+use wb_switch_core::modules::variant::Variant;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -109,7 +108,7 @@ fn print_status() -> Result<(), String> {
     let mut known = false;
 
     for variant in Variant::ALL {
-        match auth::import_current(variant) {
+        match auth_file::import_current(variant) {
             Some(current) => {
                 known = true;
                 println!("{}：{}", variant.label(), current.title());

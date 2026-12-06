@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use super::model::{get_str, secret_value, Account};
-use super::util::{atomic_write, backup_dir, now_ms};
+use super::account::{get_str, secret_value, Account};
+use super::config::{atomic_write, backup_dir, now_ms};
 use super::variant::Variant;
 
 /// 官方认证文件路径。
@@ -342,7 +342,7 @@ mod tests {
     impl TempDir {
         fn new() -> Self {
             let dir = std::env::temp_dir()
-                .join(format!("wb-switch-auth-{}", super::super::util::new_id()));
+                .join(format!("wb-switch-auth-{}", super::super::config::new_id()));
             std::fs::create_dir_all(&dir).unwrap();
             Self(dir)
         }
@@ -393,7 +393,7 @@ mod tests {
         let envelope = json!({"$wbEncrypted": 1, "envelope": "abc"});
         let root = json!({"account": {"uid": "u-2"}, "auth": {"accessToken": envelope}});
         let account = import_from_root(&root, Variant::Cn).unwrap();
-        assert!(crate::engine::model::is_envelope(&account.access_token));
+        assert!(crate::modules::account::is_envelope(&account.access_token));
     }
 
     #[test]

@@ -6,8 +6,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use super::auth;
-use super::model::Account;
+use super::account::Account;
+use super::auth_file;
 use super::process;
 
 /// 切换选项。
@@ -64,7 +64,7 @@ pub fn switch(
 
     if options.backup {
         progress("备份当前认证文件…");
-        match auth::backup_current(variant) {
+        match auth_file::backup_current(variant) {
             Some(path) => {
                 outcome.steps.push(format!("已备份到 {}", path.display()));
                 outcome.backup = Some(path);
@@ -80,10 +80,11 @@ pub fn switch(
     }
 
     progress("正在写入认证文件…");
-    auth::write_account(account)?;
-    outcome
-        .steps
-        .push(format!("已写入 {}", auth::auth_path(variant).display()));
+    auth_file::write_account(account)?;
+    outcome.steps.push(format!(
+        "已写入 {}",
+        auth_file::auth_path(variant).display()
+    ));
 
     if options.launch_after {
         let exe = cached_exe
